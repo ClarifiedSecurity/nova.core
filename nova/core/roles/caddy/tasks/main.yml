@@ -27,6 +27,12 @@
     command: caddy fmt --overwrite /etc/caddy/Caddyfile
   when: not caddy_enable_api
 
+- name: Removing existing auto TLS certificates to force renewal...
+  ansible.builtin.file:
+    path: "{{ caddy_config_folder }}/data/certificates"
+    state: absent
+  when: caddy_tls_force_renew | bool
+
 # This is mostly for when certificates are updated
 - name: Restarting Caddy for {{ inventory_hostname }}...
   community.docker.docker_compose_v2:
