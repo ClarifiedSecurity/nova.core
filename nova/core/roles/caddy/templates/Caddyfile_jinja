@@ -23,6 +23,7 @@
 	{% else %}
 	tls {
 		protocols {{ server.caddy_tls_protocols | default(caddy_tls_protocols) | join(" ") }}
+		key_type {{ server.caddy_tls_key_type | default(caddy_tls_key_type) }}
 	}
 	{% endif %}
 

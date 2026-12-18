@@ -42,6 +42,7 @@ caddy_use_tls: true # Set to false to disable TLS for all servers or add it as a
 caddy_enable_compression: true # Set to false to disable compression for all servers or add it as a variable per server
 caddy_client_auth: false # Set to true to enable client authentication for all servers or add it as a variable per server
 caddy_client_auth_trust_pool: /srv/certs/client_auth_ca.crt # Path to the trust pool file for client authentication
+caddy_tls_key_type: p384 # Key type for auto TLS certificates: p384 or rsa4096 https://caddyserver.com/docs/caddyfile/directives/tls#key_type
 caddy_tls_protocols:
   - tls1.2
   - tls1.3
