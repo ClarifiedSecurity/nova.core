@@ -521,3 +521,33 @@ nexus_default_repositories:
         whitelistUrl[0]: ".*"
       cleanup:
         policyNames: "{{ [] if nexus_proxy_cleanup_policies == [] else nexus_proxy_cleanup_policies }}"
+
+  - api_endpoint: https://{{ nexus_fqdn }}/service/rest/v1/repositories/docker/proxy
+    repo_body:
+      name: gcr-proxy
+      online: true
+      storage:
+        blobStoreName: default
+        strictContentTypeValidation: true
+      proxy:
+        remoteUrl: https://gcr.io/
+        contentMaxAge: 15
+        metadataMaxAge: 15
+      negativeCache:
+        enabled: true
+        timeToLive: 1440
+      httpClient:
+        blocked: false
+        autoBlock: false
+      docker:
+        httpPort: "{{ nexus_gcr_proxy_port | default(10000 + (('gcr-proxy' | hash('sha256'))[:8] | int(base=16) % 22001)) }}"
+        pathEnabled: "false"
+        forceBasicAuth: false
+        v1Enabled: false
+      dockerProxy:
+        cacheForeignLayers: true
+        indexType: REGISTRY
+        indexUrl: https://gcr.io/
+        whitelistUrl[0]: ".*"
+      cleanup:
+        policyNames: "{{ [] if nexus_proxy_cleanup_policies == [] else nexus_proxy_cleanup_policies }}"
