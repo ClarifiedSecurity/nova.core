@@ -175,7 +175,7 @@ components:
         authType: [simple]
         startTls: []
         bindDn: ["{{ realm.bind_user_dn }}"]
-        bindCredential: ["{{ realm.bind_user_password }}"]
+        bindCredential: ['{{ realm.bind_user_password }}'] # Single quotes to handle special characters in password
         customUserSearchFilter: {{ realm.custom_user_search_filter | default([]) }}
         searchScope: ["2"]
         validatePasswordPolicy: [false]
