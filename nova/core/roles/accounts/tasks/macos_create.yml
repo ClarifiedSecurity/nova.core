@@ -36,8 +36,8 @@
       sysadminctl -resetPasswordFor {{ item.username }} -newPassword '{{ item.password }}' -adminUser {{ ansible_user }} -adminPassword '{{ ansible_password }}'
     else
       echo "Creating new {{ item.username }} account"
-      sysadminctl -addUser {{ item.username }} -password {{ item.password }} -admin -shell /bin/zsh
-      sysadminctl -adminUser {{ ansible_user }} -adminPassword {{ ansible_password }} -secureTokenOn {{ item.username }} -password {{ item.password }}
+      sysadminctl -addUser {{ item.username }} -password '{{ item.password }}' -admin -shell /bin/zsh
+      sysadminctl -adminUser {{ ansible_user }} -adminPassword '{{ ansible_password }}' -secureTokenOn {{ item.username }} -password '{{ item.password }}'
     fi
   changed_when: true
   loop: "{{ admin_accounts_with_password }}"
