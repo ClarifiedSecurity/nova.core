@@ -12,7 +12,9 @@
     name: docker.service
     state: restarted
   listen: docker_restart
-  when: docker_service_exists.status.LoadState != "not-found"
+  when:
+    - firewall_restart_docker
+    - docker_service_exists.status.LoadState != "not-found"
 
 - name: Rebooting Unix...
   ansible.builtin.reboot:

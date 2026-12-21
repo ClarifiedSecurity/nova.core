@@ -8,6 +8,10 @@ nftables_template_file: etc/nftables.conf
 # Changes this variable to custom file path to use custom sysctl values.
 firewall_config_file: fw.conf
 
+# Whether to lookup and restart Docker service after firewall changes
+# Needed when the table names are the same as those used by Docker
+firewall_restart_docker: true
+
 # Allow routing between interfaces
 firewall_allow_routing: true
 

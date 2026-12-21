@@ -27,3 +27,4 @@
   register: docker_service_exists
   changed_when: nftables_rules.changed
   notify: docker_restart
+  when: firewall_restart_docker
