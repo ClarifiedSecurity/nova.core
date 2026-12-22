@@ -20,6 +20,12 @@ samba_domain_disable_password_expiry_days: 0
 # Nr of days before how long a user must wait to change their password.
 samba_domain_minimum_password_age_days: 0
 
+# Samba anonymous access settings
+# 0 - no restriction on anonymous SAMR/LSA
+# 1 - disables anonymous SAMR access www.samba.org
+# 2 - also restricts SAMR and disallows anonymous connections to the IPC$ share in general
+samba_anonymous_access_level: 2
+
 # The functional level of the domain. This can be set to one of the following values:
 # 2000, 2003, 2008, 2008_R2, 2016
 # When left empty, the default functional level will be used for the version of Samba being used that's most likely 2008_R2

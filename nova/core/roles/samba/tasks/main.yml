@@ -133,6 +133,14 @@
         mode: "0644"
       when: samba_bind_interfaces != []
 
+    - name: Configuring anonymous access level
+      community.general.ini_file:
+        path: /etc/samba/smb.conf
+        section: global
+        option: "restrict anonymous"
+        value: "{{ samba_anonymous_access_level }}"
+        mode: "0644"
+
     - name: Configuring LDAPs...
       when: samba_ldaps_enable
       block:
