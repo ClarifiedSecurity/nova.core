@@ -2,6 +2,9 @@
 
 set -eo pipefail
 
+# Field separator for packed records (ASCII Unit Separator - cannot occur in passwords, descriptions or DNs)
+SEP=$'\x1f'
+
 ########################
 # Organizational Units #
 ########################
@@ -35,7 +38,7 @@ done
 {% if domain_groups != [] %}
 GROUPS_DETAILS=(
     {% for group in domain_groups %}
-    "{{ group.name }}|{{ accounts_samba_group_scope_map[group.scope | default('global')] }}|{{ group.description | default('Missing description') }}|{{ group.ou | default('CN=Users,' ~ domain_dn) }}|{{ group.ou | default('CN=Users,' ~ domain_dn) | regex_replace(',' ~ domain_dn, '') | regex_replace(',' ~ domain_dn, '') }}"
+    "{{ group.name }}${SEP}{{ accounts_samba_group_scope_map[group.scope | default('global')] }}${SEP}{{ group.description | default('Missing description') }}${SEP}{{ group.ou | default('CN=Users,' ~ domain_dn) }}${SEP}{{ group.ou | default('CN=Users,' ~ domain_dn) | regex_replace(',' ~ domain_dn, '') | regex_replace(',' ~ domain_dn, '') }}"
     {% endfor %}
 )
 
@@ -45,7 +48,7 @@ echo
 echo Configuring Groups:
 for entry in "${GROUPS_DETAILS[@]}"
 do
-    IFS='|' read -r group scope description groupou group_path <<< "$entry"
+    IFS="$SEP" read -r group scope description groupou group_path <<< "$entry"
 
     if [[ " ${EXISTING_GROUPS[*]} " == *"CN=$group,$groupou"* ]]; then
         echo "The group already exists - $group"
@@ -63,7 +66,7 @@ done
 {% if domain_users_with_password != [] %}
 USER_DETAILS=(
     {% for user in domain_users_with_password %}
-    "{{ user.username }}|{{ user.password }}|{{ user.groups | default([]) | join(',') }}|{{ user.update_password | default('always') }}|{{ user.ou | default('CN=Users,' ~ domain_dn) | regex_replace(',' ~ domain_dn, '') }}"
+    "{{ user.username }}${SEP}{{ user.password }}${SEP}{{ user.groups | default([]) | join(',') }}${SEP}{{ user.update_password | default('always') }}${SEP}{{ user.ou | default('CN=Users,' ~ domain_dn) | regex_replace(',' ~ domain_dn, '') }}"
     {% endfor %}
 )
 
@@ -73,7 +76,7 @@ echo
 echo Configuring Users:
 for entry in "${USER_DETAILS[@]}"
 do
-    IFS='|' read -r username password groups update_password userou <<< "$entry"
+    IFS="$SEP" read -r username password groups update_password userou <<< "$entry"
     if [[ " ${EXISTING_USERS[*]} " == *" $username "* ]]; then
         if [[ "$update_password" == "always" ]]; then
             echo "Updating password for $username user account..."
@@ -107,7 +110,7 @@ done
 {% if domain_groups != [] %}
 GROUP_MEMBERS_DETAILS=(
     {% for group in domain_groups %}
-    "{{ group.name }}|{{ group.members | default([]) | join(',') }}"
+    "{{ group.name }}${SEP}{{ group.members | default([]) | join(',') }}"
     {% endfor %}
 )
 
@@ -115,7 +118,7 @@ echo
 echo Configuring Group Members
 for entry in "${GROUP_MEMBERS_DETAILS[@]}"
 do
-    IFS='|' read -r group members <<< "$entry"
+    IFS="$SEP" read -r group members <<< "$entry"
     if [[ -n "$members" ]]; then
         echo
         echo "Processing group: $group"
