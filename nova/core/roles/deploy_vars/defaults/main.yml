@@ -9,13 +9,13 @@
 customization_context: host # Default value, Providentia also can give out type: container
 deploy_vars_pre_roles: "{{ deploy_vars_post_roles | default([]) }}" # List of roles to include as the very first step of the deploy
 fqdn: "{{ hostname }}.{{ domain | default('localdomain') }}" # Fully qualified domain name to be set if fqdn is not defined in host or group vars
-save_secrets_to_vault: false # Set to true to save accounts to vault, required a running HashiCorp Vault server with LDAP auth enabled
+save_secrets_to_vault: false # Set to true to save accounts to vault, requires a running HashiCorp Vault server
 template: false # Set to true to take the template generation path in the playbook
 
 # Deploy mode (dm) defaults
 # Can be used to extend the 3 default deploy modes (deploy, redeploy, undeploy)
 # and control what parts of the deployment tree are executed during the deploy
-# The can be useful for faster content development instead of running the full deploy every time
+# This can be useful for faster content development instead of running the full deploy every time
 
 # Set to true to run the deploy like for the first time. If no host exists yet the deploy will be set as fresh deploy automatically
 fresh_deploy: false
@@ -26,22 +26,22 @@ immutable: false
 
 # Stops play after creating the VM and network configuration process
 # Useful for testing or debugging the clone and network configuration process
-dm_create: "{{ just_create | bool | default(false) }}"
+dm_create: "{{ just_create | default(false) | bool }}"
 
-# Runs the deploy until the end of os_configuration role, creates a snapshot and the stops
+# Runs the deploy until the end of os_configuration role, creates a snapshot and then stops
 # Useful for fast content development allowing quick iteration of revert and deploy role
-dm_base: "{{ just_clone | bool | default(false) }}"
+dm_base: "{{ just_clone | default(false) | bool }}"
 
 # Runs the deploy only for the role defined in customization_role_path variable
 # Useful after using dm_base to quickly iterate on role development
-dm_customize: "{{ role_only | bool | default(false) }}"
+dm_customize: "{{ role_only | default(false) | bool }}"
 
 # Runs the deploy after the dm_base deploy until the end of the playbook
 # Useful to test full content deployment after using dm_base
-dm_after_base: "{{ role_only_wp | bool | default(false) }}"
+dm_after_base: "{{ role_only_wp | default(false) | bool }}"
 
-# Runs the deploy after the dm_clone deploy until the end of the playbook
-# Useful for configuring the whole system without but without modifying the VM
+# Runs the deploy after the dm_create deploy until the end of the playbook
+# Useful for configuring the whole system without modifying the VM
 dm_after_clone: false
 
 # Calculating default deploy mode here so it can be used in all subsequent roles and tasks
@@ -324,21 +324,21 @@ openstack_defaults:
     username: "{{ openstack_username | default(project_deployer_username) }}"
     password: "{{ openstack_password | default(project_deployer_password) }}"
     project_id:
-      "{{ lookup('vars', environment_name | default('') ~ '_openstack_project_id')
+      "{{ lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_openstack_project_id')
       | default(lookup('vars', project_fullname | default('') ~ '_openstack_project_id'))
-      | default(lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_openstack_project_id'))
+      | default(lookup('vars', environment_name | default('') ~ '_openstack_project_id'))
       | default(openstack_project_id)
       | default('') }}"
     user_domain_name:
-      "{{ lookup('vars', environment_name | default('') ~ '_openstack_user_domain_name')
+      "{{ lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_openstack_user_domain_name')
       | default(lookup('vars', project_fullname | default('') ~ '_openstack_user_domain_name'))
-      | default(lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_openstack_user_domain_name'))
+      | default(lookup('vars', environment_name | default('') ~ '_openstack_user_domain_name'))
       | default(openstack_user_domain_name)
       | default('Default') }}"
     project_domain_name:
-      "{{ lookup('vars', environment_name | default('') ~ '_openstack_project_domain_name')
+      "{{ lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_openstack_project_domain_name')
       | default(lookup('vars', project_fullname | default('') ~ '_openstack_project_domain_name'))
-      | default(lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_openstack_project_domain_name'))
+      | default(lookup('vars', environment_name | default('') ~ '_openstack_project_domain_name'))
       | default(openstack_project_domain_name)
       | default('Default') }}"
 
@@ -346,7 +346,7 @@ openstack_defaults:
 # Google Cloud #
 ################
 
-# The content of the service account is the base64 encoded in the json file downloaded from Google Cloud Console.
+# The base64 encoded content of the service account json file downloaded from Google Cloud Console.
 # Use base64 -w 0 <service_account_file.json> to encode the file content to base64 and then save it to Ansible Vault
 google_cloud_service_account: "{{
   lookup('vars', environment_name | default('') ~ '_' ~ project_fullname | default('') ~ '_gc_service_account')
@@ -380,5 +380,5 @@ orchard_deployer_token: "" # The token for the service-account created in contro
 
 # The SSH ProxyJump arguments to use when connecting to a VM in Orchard environment, through a jump host (the Orchard controller)
 # The address is taken from the orchard_controller_address and the port 6122 is the default orchard SSH proxy port
-# Update this variable as needed if the Orchard controller is using a different values
+# Update this variable as needed if the Orchard controller is using different values
 orchard_ssh_proxy_args: -o ProxyJump={{ orchard_deployer_username }}@{{ orchard_controller_address.split('://')[1].split(':')[0] }}:6122
