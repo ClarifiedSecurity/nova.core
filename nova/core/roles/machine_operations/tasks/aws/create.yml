@@ -14,7 +14,8 @@
 
     - name: Checking for the correct deploy mode...
       ansible.builtin.fail:
-        msg: Virtual Machine {{ custom_vm_name | default(vm_name) }} doesn't exist, use the deploy command first!
+        msg: |
+          Virtual Machine {{ custom_vm_name | default(vm_name) }} does not exist, use the deploy command first!
       when:
         - fresh_deploy is ansible.builtin.truthy
         - single_role is defined
@@ -157,6 +158,6 @@
     host: "{{ connection_address }}"
     port: 22
     state: started
-    timeout: 300
+    timeout: 600
   become: false
   delegate_to: localhost
