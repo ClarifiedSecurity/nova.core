@@ -69,7 +69,7 @@
     path: /var/run/reboot-required
   register: reboot_required_file
   changed_when: reboot_required_file.stat.exists # This will only show as changed if the file exists, required to trigger the notify below
-  when: debian_family_updates_allow_reboot
+  when: debian_family_updates_allow_reboot | bool
 
 - name: Including unattended upgrades tasks...
   when: debian_family_unattended_upgrades
@@ -83,7 +83,7 @@
       retries: 5
       delay: 3
 
-    - name: Enable unattended upgrades...
+    - name: Configuring unattended upgrades...
       ansible.builtin.lineinfile:
         path: /etc/apt/apt.conf.d/{{ update_enable.file }}
         regexp: "{{ update_enable.match }}"
@@ -116,8 +116,8 @@
           value: Unattended-Upgrade::Origins-Pattern { "origin=*";};
 
         - file: 52unattended-upgrades
-          match: .*Unattended-Upgrade::Automatic-Reboot ".*
-          value: Unattended-Upgrade::Automatic-Reboot "{{ debian_family_unattended_upgrades_allow_reboot | string | lower }}";
+          match: .*Unattended-Upgrade::Automatic-Reboot.*
+          value: Unattended-Upgrade::Automatic-Reboot "{{ debian_family_unattended_upgrades_allow_reboot | bool | string | lower }}";
 
 - name: Disabling unattended upgrades...
   when: not debian_family_unattended_upgrades
@@ -142,6 +142,6 @@
 - name: Rebooting...
   ansible.builtin.reboot:
   when:
-    - debian_family_updates_allow_reboot
+    - debian_family_updates_allow_reboot | bool
     - reboot_required_file.stat.exists
     - not reboot_on_finalize
