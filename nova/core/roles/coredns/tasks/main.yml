@@ -96,7 +96,7 @@
 - name: Templating following forwarders...
   ansible.builtin.template:
     src: forwarder_template.conf
-    dest: "{{ coredns_config_folder }}/conf.d/{{ forwarder.domains | join('_') }}.conf"
+    dest: "{{ coredns_config_folder }}/conf.d/{{ forwarder.domains | sort | join('_') }}.conf"
     mode: "0644"
     lstrip_blocks: true
   when: coredns_forwarders != []

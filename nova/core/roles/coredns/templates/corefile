@@ -1,3 +1,31 @@
+{% if coredns_blocked_networks %}
+. {
+    reload 30s
+
+    view no_forward {
+        expr incidr(client_ip(), '{{ coredns_blocked_networks | join("') || incidr(client_ip(), '") }}')
+    }
+
+    auto {
+        directory /zones
+    }
+
+    forward . dns://127.0.0.1:5302
+    log
+    errors
+}
+
+# Instant NXDOMAIN for blocked networks
+.:5302 {
+    bind 127.0.0.1
+    template ANY ANY {
+        rcode NXDOMAIN
+        authority ". 60 IN SOA ns.invalid. hostmaster.invalid. 1 60 60 60 60"
+    }
+    errors
+}
+
+{% endif %}
 . {
     reload 30s
 

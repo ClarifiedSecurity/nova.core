@@ -11,6 +11,12 @@ coredns_upstream_dns_servers:
   - 1.1.1.1
   - 8.8.8.8
 
+# List of networks that CoreDNS does not allow recursive queries from.
+# Any network listed here will be blocked from making recursive queries to internet using the default forwarders.
+# Zones hosted by CoreDNS will not be affected by the blocked networks.
+# This is useful for restricting public DNS access from certain networks.
+coredns_blocked_networks: []
+
 # The default CoreDNS configuration file template to use. Default comes with this role.
 # This can be overridden by providing a different path for the template file.
 coredns_corefile: corefile

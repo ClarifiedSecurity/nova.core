@@ -35,7 +35,7 @@ $TTL 60
 {{ "%-24s IN %-6s %s" | format(record_name, record.type, record_value) }}
 {% endfor %}
 
-; By default empty fils that can be used to include additional records in the zonefile.
+; By default empty file that can be used to include additional records in the zonefile.
 ; This is useful for adding records that are not managed by {{ role_name }} role
 ; Needs to be the same outside and inside the container so named-checkzone can find the zonefiles
 $INCLUDE {{ coredns_config_folder }}/zones_include/db.{{ zone.domain }}
