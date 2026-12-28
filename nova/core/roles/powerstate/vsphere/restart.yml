@@ -15,8 +15,9 @@
     properties:
       - summary
   register: powerstate_reboot_state
+  # bootTime is null when the VM is powered off
   until:
-    - powerstate_reboot_state.guests[0].summary.runtime.bootTime is defined
-    - powerstate_reboot_state.guests[0].summary.runtime.bootTime > powerstate_vcenter_vm_info.guests[0].summary.runtime.bootTime
+    powerstate_reboot_state.guests[0].summary.runtime.bootTime | default('', true)
+    > powerstate_vcenter_vm_info.guests[0].summary.runtime.bootTime | default('', true)
   retries: "{{ (powerstate_agent_info_timeout if powerstate_agent_info_timeout >= 5 else 5) // 5 }}"
   delay: 5
