@@ -1,7 +1,12 @@
 ---
 # If true then either defined_become_password needs to be defined or ansible_deployer_username needs to be able to use it's ansible_deployer_password for sudo
 sudo_requires_password: true
-connection_no_password: false # Set this to true if you are using SSH keys and do not want to use ansible_deployer_password for connection (example Ciso IOS)
 
-# Misc
-connection_connect: false # Can be used to include the connect role that will connect to the inventory_hostname
+# Set this to true if you are using SSH keys and do not want to use ansible_deployer_password for connection (example Cisco IOS)
+connection_no_password: false
+
+# Can be used to include the connect role that will connect to the inventory_hostname
+connection_connect: false
+
+# Can be set to false for edge-cases when gathering facts is not desired or possible
+connection_gather_facts: true

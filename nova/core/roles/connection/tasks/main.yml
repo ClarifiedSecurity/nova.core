@@ -96,6 +96,7 @@
 - name: Including gather_facts role...
   ansible.builtin.include_role:
     name: nova.core.gather_facts
+  when: connection_gather_facts | bool
 
 - name: Optimizing Powershell...
   ansible.windows.win_shell: "{{ lookup('file', 'Optimize-PowerShell.ps1') }}"
